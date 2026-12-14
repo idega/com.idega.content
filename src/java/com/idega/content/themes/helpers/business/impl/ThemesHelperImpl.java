@@ -13,7 +13,6 @@ import java.io.UnsupportedEncodingException;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
-import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -36,9 +35,7 @@ import org.jdom2.Element;
 import org.jdom2.Namespace;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.idega.block.rss.business.EntryData;
 import com.idega.builder.bean.AdvancedProperty;
-import com.idega.content.bean.ContentItemFeedBean;
 import com.idega.content.business.ContentConstants;
 import com.idega.content.business.ContentUtil;
 import com.idega.content.themes.bean.ThemesManagerBean;
@@ -86,7 +83,6 @@ public class ThemesHelperImpl extends DefaultSpringBean implements ThemesHelper 
 
 	private volatile ImageGenerator generator = null;
 	private volatile ThemesService themesService = null;
-	private volatile ContentItemFeedBean feedBean = null;
 
 	private Map<String, Theme> themes = null;
 	private List<Setting> pageSettings = null;
@@ -117,16 +113,16 @@ public class ThemesHelperImpl extends DefaultSpringBean implements ThemesHelper 
 	private Random numberGenerator = null;
 
 	private ThemesHelperImpl() {
-		themes = new HashMap<String, Theme>();
+		themes = new HashMap<>();
 
 		pageSettings = Collections.synchronizedList(new ArrayList<Setting>());
 		themeSettings = Collections.synchronizedList(new ArrayList<Setting>());
 
-		themeQueue = new ArrayList <String> ();
-		urisToThemes = new ArrayList <String> ();
-		loadedThemes = new ArrayList<String>();
-		moduleIds = new ArrayList<String>();
-		predefinedThemeStyles = new ArrayList<String>();
+		themeQueue = new ArrayList <> ();
+		urisToThemes = new ArrayList <> ();
+		loadedThemes = new ArrayList<>();
+		moduleIds = new ArrayList<>();
+		predefinedThemeStyles = new ArrayList<>();
 
 		numberGenerator = new Random();
 	}
@@ -155,13 +151,6 @@ public class ThemesHelperImpl extends DefaultSpringBean implements ThemesHelper 
 		return repositoryService;
 	}
 
-	private ContentItemFeedBean getFeedBean() {
-		if (feedBean == null) {
-			feedBean = new ContentItemFeedBean((IWContext)null, ContentItemFeedBean.FEED_TYPE_ATOM_1);
-		}
-		return feedBean;
-	}
-
 	@Override
 	public void searchForThemes(Collection<ICPage> templates) {
 		List<String> themesSkeletons = loadSearchResults(templates, ThemesConstants.THEME_SKELETONS_FILTER);
@@ -175,7 +164,7 @@ public class ThemesHelperImpl extends DefaultSpringBean implements ThemesHelper 
 
 	@Override
 	public List<String> loadSearchResults(Collection<ICPage> searchResults, List<String> filter) {
-		List<String> loadedResults = new ArrayList<String>();
+		List<String> loadedResults = new ArrayList<>();
 		if (searchResults == null) {
 			return loadedResults;
 		}
@@ -372,7 +361,7 @@ public class ThemesHelperImpl extends DefaultSpringBean implements ThemesHelper 
 			return;
 		}
 
-		Collection<String> registeredThemesIds = new ArrayList<String>(themes.keySet());
+		Collection<String> registeredThemesIds = new ArrayList<>(themes.keySet());
 		boolean validTheme = true;
 		for (Iterator<String> idsIter = registeredThemesIds.iterator(); (validTheme && idsIter.hasNext());) {
 			Theme themeInMap = themes.get(idsIter.next());
@@ -394,7 +383,7 @@ public class ThemesHelperImpl extends DefaultSpringBean implements ThemesHelper 
 		}
 
 		Theme theme = null;
-		List<Theme> availableThemes = new ArrayList<Theme>();
+		List<Theme> availableThemes = new ArrayList<>();
 		for (Iterator<Theme> i = it; i.hasNext();) {
 			theme = i.next();
 
@@ -764,7 +753,7 @@ public class ThemesHelperImpl extends DefaultSpringBean implements ThemesHelper 
 	public boolean createThemeConfig(Theme theme) {
 		Document doc = new Document();
 		Element root = new Element(ThemesConstants.CON_THEME);
-		Collection <Element> rootElements = new ArrayList<Element>();
+		Collection <Element> rootElements = new ArrayList<>();
 
 		//	Name
 		Element name = new Element(ThemesConstants.CON_NAME);
@@ -773,7 +762,7 @@ public class ThemesHelperImpl extends DefaultSpringBean implements ThemesHelper 
 
 		//	Style variations
 		Element styles = new Element(ThemesConstants.CON_STYLES);
-		Collection <Element> stylesElements = new ArrayList<Element>();
+		Collection <Element> stylesElements = new ArrayList<>();
 
 		List<ThemeStyleGroupMember> enabled = null;
 		try {
@@ -795,7 +784,7 @@ public class ThemesHelperImpl extends DefaultSpringBean implements ThemesHelper 
 		for (int i = 0; i < enabled.size(); i++) {
 			member = enabled.get(i);
 			style = new Element(ThemesConstants.CON_STYLE);
-			styleElements = new ArrayList<Element>();
+			styleElements = new ArrayList<>();
 
 			groupName = new Element(ThemesConstants.CON_GROUP);
 			groupName.setText(member.getGroupName());
@@ -849,7 +838,7 @@ public class ThemesHelperImpl extends DefaultSpringBean implements ThemesHelper 
 			Element regions = new Element(ThemesConstants.CON_EXTRA_REGIONS);
 			AdvancedProperty extraRegion = null;
 			Element region = null;
-			Collection<Element> allRegions = new ArrayList<Element>();
+			Collection<Element> allRegions = new ArrayList<>();
 			for (int i = 0; i < extraRegions.size(); i++) {
 				extraRegion = extraRegions.get(i);
 
@@ -887,7 +876,7 @@ public class ThemesHelperImpl extends DefaultSpringBean implements ThemesHelper 
 		Element filesElement = new Element(elementName);
 
 		Element fileElement = null;
-		Collection<Element> filesCollection = new ArrayList<Element>();
+		Collection<Element> filesCollection = new ArrayList<>();
 		for (String file: files) {
 			fileElement = new Element(ThemesConstants.CON_COLOUR_FILE);
 			fileElement.setText(file);
@@ -1102,7 +1091,7 @@ public class ThemesHelperImpl extends DefaultSpringBean implements ThemesHelper 
 			return null;
 		}
 
-		List<Element> articleViewers = new ArrayList<Element>();
+		List<Element> articleViewers = new ArrayList<>();
 		Object o = null;
 		Element e = null;
 		Attribute classAttribute = null;
@@ -1342,7 +1331,7 @@ public class ThemesHelperImpl extends DefaultSpringBean implements ThemesHelper 
 			uri = extractValueFromString(uri, 0, uri.lastIndexOf(ContentConstants.SLASH));
 		}
 
-		List<String> paths = new ArrayList<String>();
+		List<String> paths = new ArrayList<>();
 		StringBuffer file = null;
 		StringBuffer base = null;
 		String article = null;
@@ -1390,22 +1379,8 @@ public class ThemesHelperImpl extends DefaultSpringBean implements ThemesHelper 
 		StringBuffer link = new StringBuffer(server);
 		link.append(ContentConstants.PAGES_START_URI);
 		link.append(uri);
-		String linkToComments = getArticleCommentLink(iwc, uri);
-		String user = iwc.getCurrentUser().getName();
 
-		EntryData entryData = new EntryData();
-		entryData.setTitle(ThemesConstants.ARTICLE_TITLE);
-		entryData.setUpdated(new Timestamp(System.currentTimeMillis()));
-		entryData.setDescription(summary.toString());
-		entryData.setBody(article);
-		entryData.setAuthor(user);
-		entryData.setLanguage(language);
-		entryData.setLink(link.toString());
-		entryData.setLinkToComments(linkToComments);
-		entryData.setCreator(ThemesConstants.MINUS_ONE);
-
-		return getFeedBean().getFeedEntryAsXML(ThemesConstants.ARTICLE_TITLE, server, null, entryData);
-
+		return CoreConstants.EMPTY;
 	}
 
 	@Override

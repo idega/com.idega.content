@@ -26,7 +26,6 @@ import javax.faces.event.ActionListener;
 import javax.faces.model.DataModel;
 import javax.jcr.RepositoryException;
 
-import org.apache.commons.httpclient.HttpException;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.idega.block.web2.business.JQuery;
@@ -118,7 +117,7 @@ public class WebDAVListManagedBean extends SearchResults implements ActionListen
 	private JQuery jQuery;
 
 	public WebDAVListManagedBean() {
-		List<String> hideColumns = new ArrayList<String>();
+		List<String> hideColumns = new ArrayList<>();
 		hideColumns.add(COLUMN_CHECKOUT);
 		hideColumns.add(COLUMN_LOCK);
 		setColumnsToHide(hideColumns);
@@ -187,7 +186,7 @@ public class WebDAVListManagedBean extends SearchResults implements ActionListen
 
 	public Collection<String> getColumnsToHide(){
 		if(this.columnsToHide==null){
-			this.columnsToHide=new ArrayList<String>();
+			this.columnsToHide=new ArrayList<>();
 		}
 		return this.columnsToHide;
 	}
@@ -329,7 +328,7 @@ public class WebDAVListManagedBean extends SearchResults implements ActionListen
 		FacesContext fc = FacesContext.getCurrentInstance();
 		ELContext elContext = fc.getELContext();
 
-		List<UIColumn> columns = new ArrayList<UIColumn>();
+		List<UIColumn> columns = new ArrayList<>();
 		String imageSize = "16";
 		if (showColumn(COLUMN_ICON)) {
 			UIColumn columnIcon = new UIColumn();
@@ -630,7 +629,6 @@ public class WebDAVListManagedBean extends SearchResults implements ActionListen
 		this.dataModel.setRowCount(availableRows);
 	}
 
-	@SuppressWarnings("deprecation")
 	private WebDAVBean[] getDavData() {
 		WebDAVBean[] data;
 		try {
@@ -662,12 +660,6 @@ public class WebDAVListManagedBean extends SearchResults implements ActionListen
 			} else {
 				data = new WebDAVBean[] { new WebDAVBean("Resource does not exist") };
 			}
-		} catch (HttpException ex) {
-			LOGGER.warning("[HTTPException]:"+ex.getMessage());
-			LOGGER.warning("[HTTPException]:"+ex.getReason());
-			LOGGER.warning("[HTTPException]:"+ex.getReasonCode());
-			data = new WebDAVBean[] { new WebDAVBean("Caught HttpException") };
-			LOGGER.log(Level.WARNING, "Error while trying to list directories and files for: " + this.webDAVPath, ex);
 		} catch (IOException ex) {
 			data = new WebDAVBean[] { new WebDAVBean("Caught IOException") };
 			LOGGER.log(Level.WARNING, "Error while trying to list directories and files for: " + this.webDAVPath, ex);
@@ -696,7 +688,7 @@ public class WebDAVListManagedBean extends SearchResults implements ActionListen
 			LOGGER.info("No objects found in: " + headResource);
 		}
 
-		List<WebDAVBean> directories = new ArrayList<WebDAVBean>();
+		List<WebDAVBean> directories = new ArrayList<>();
 		WebDAVBean upBean = null;
 		if (this.webDAVPath != null && !CoreConstants.EMPTY.equals(this.webDAVPath) && !this.webDAVPath.equals(this.rootPath)) {
 			upBean = new WebDAVBean();

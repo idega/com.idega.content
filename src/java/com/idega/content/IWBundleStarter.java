@@ -16,11 +16,9 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.idega.block.rss.business.RSSProducerRegistry;
 import com.idega.builder.business.BuilderLogicWrapper;
 import com.idega.business.IBOLookup;
 import com.idega.content.business.ContentIWActionURIHandler;
-import com.idega.content.business.ContentRSSProducer;
 import com.idega.content.themes.business.TemplatesLoader;
 import com.idega.content.themes.business.ThemesService;
 import com.idega.content.themes.helpers.bean.Setting;
@@ -70,7 +68,6 @@ public class IWBundleStarter implements IWBundleStartable{
 		ThemesConstants.initializeThemeConstants();
 
 		addIWActionURIHandlers();
-		addRSSProducers(starterBundle);
 		addContentRoleGroups(starterBundle.getApplication().getIWApplicationContext());
 
 		ContentViewManager cViewManager = ContentViewManager.getInstance(starterBundle.getApplication());
@@ -171,14 +168,6 @@ public class IWBundleStarter implements IWBundleStartable{
 				applicationSettings.setProperty(key, setting.getDefaultValue());
 			}
 		}
-	}
-
-	private void addRSSProducers(IWBundle starterBundle) {
-		RSSProducerRegistry registry = RSSProducerRegistry.getInstance();
-
-		ContentRSSProducer contentProducer = new ContentRSSProducer();
-		registry.addRSSProducer("content", contentProducer);
-		getRepositoryService().addRepositoryChangeListeners(contentProducer);
 	}
 
 	private GroupDAO getGroupDAO() {

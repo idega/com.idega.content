@@ -28,7 +28,6 @@ import javax.jcr.RepositoryException;
 
 import org.apache.xmlbeans.XmlException;
 
-import com.idega.block.rss.business.EntryData;
 import com.idega.content.business.ContentConstants;
 import com.idega.content.business.ContentItemHelper;
 import com.idega.content.themes.helpers.business.ThemesConstants;
@@ -36,6 +35,7 @@ import com.idega.content.themes.helpers.business.ThemesHelper;
 import com.idega.core.accesscontrol.business.StandardRoles;
 import com.idega.idegaweb.IWUserContext;
 import com.idega.presentation.IWContext;
+import com.idega.presentation.ui.handlers.IWDatePickerHandler;
 import com.idega.repository.RepositoryService;
 import com.idega.repository.bean.RepositoryItem;
 import com.idega.repository.bean.RepositoryItemVersionInfo;
@@ -45,7 +45,6 @@ import com.idega.util.IWTimestamp;
 import com.idega.util.ListUtil;
 import com.idega.util.StringUtil;
 import com.idega.util.expression.ELUtil;
-import com.sun.syndication.io.impl.DateParser;
 
 /**
  * <p>
@@ -650,8 +649,7 @@ public abstract class ContentItemBean implements Serializable, ContentItem {
 	 * @param moduleClass
 	 * @return String of SyndFeed xml if entry was successfully added to feed, otherwise - null
 	 */
-	public String getFeedEntryAsXML(IWContext iwc, String feedTitle, String feedDescription, String moduleClass,
-			EntryData entryData) {
+	public String getFeedEntryAsXML(IWContext iwc, String feedTitle, String feedDescription, String moduleClass) {
 
 		ThemesHelper themesHelper = null;
 		try {
@@ -684,21 +682,11 @@ public abstract class ContentItemBean implements Serializable, ContentItem {
 			creatorId = String.valueOf(getCreatedByUserId());
 		}
 
-		if (entryData.getLinkToComments() == null) {
-			entryData.setLinkToComments(themesHelper.getArticleCommentLink(iwc, pageUri));
-		}
-
-		String fixedDescription = getFixedDescription(entryData.getDescription());
-		entryData.setDescription(fixedDescription);
-
-		ContentItemFeedBean feedBean = new ContentItemFeedBean(iwc, ContentItemFeedBean.FEED_TYPE_ATOM_1);
-		entryData.setLink(articleURL.toString());
-		return getFeedEntryAsXML(feedTitle, feedDescription,server, feedBean, entryData);
+		return CoreConstants.EMPTY;
 	}
 
-	public String getFeedEntryAsXML(String feedTitle, String feedDescription, String server,ContentItemFeedBean feedBean, EntryData entryData) {
-		entryData.setLanguage(getLanguage());
-		return feedBean.getFeedEntryAsXML(feedTitle, server, feedDescription, entryData);
+	public String getFeedEntryAsXML(String feedTitle, String feedDescription, String server) {
+		return CoreConstants.EMPTY;
 	}
 
 	private String getFixedDescription(String description) {
@@ -735,7 +723,7 @@ public abstract class ContentItemBean implements Serializable, ContentItem {
 		}
 
 		try {
-			Date date = DateParser.parseW3CDateTime(dateValue);
+			Date date = IWDatePickerHandler.getParsedDate(dateValue);
 			if (date == null) {
 				return null;
 			}

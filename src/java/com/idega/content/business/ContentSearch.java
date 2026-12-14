@@ -9,7 +9,6 @@
  */
 package com.idega.content.business;
 
-import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -23,12 +22,7 @@ import java.util.Map;
 import java.util.TimeZone;
 
 import javax.faces.component.UIComponent;
-import javax.jcr.Node;
 import javax.jcr.RepositoryException;
-
-import org.apache.commons.httpclient.HttpClient;
-import org.apache.commons.httpclient.HttpException;
-import org.apache.jackrabbit.webdav.client.methods.SearchMethod;
 
 import com.idega.content.presentation.WebDAVDocumentDeleter;
 import com.idega.core.builder.data.ICPage;
@@ -82,10 +76,6 @@ public class ContentSearch extends Object implements SearchPlugin{
 	public static final String DOCUMENT_ORDERING_BY_DATE = "doc_order_date";
 	public static final String DOCUMENT_ORDERING_BY_NAME = "doc_order_name";
 	public static final String DOCUMENT_ORDERING_BY_SIZE = "doc_order_size";
-//	static final PropertyName DISPLAYNAME = new PropertyName("DAV:", "displayname");
-//	static final PropertyName CONTENTLENGTH = new PropertyName("DAV:", "getcontentlength");
-//	static final PropertyName CREATOR_DISPLAY_NAME = new PropertyName("DAV:", "creator-displayname");
-//	static final PropertyName COMMENT = new PropertyName("DAV:", "comment");
 	private String httpURL;
 
 	protected String scopeURI = "files";
@@ -211,13 +201,13 @@ public class ContentSearch extends Object implements SearchPlugin{
 
 	//	TODO: implement
 	public Search createSearch(SearchQuery searchQuery, List<String> searchRequests) {
-		List<SearchResult> results = new ArrayList<SearchResult>();
+		List<SearchResult> results = new ArrayList<>();
 		BasicSearch searcher = new BasicSearch();
 		searcher.setSearchName(getSearchName());
 		searcher.setSearchType(SEARCH_TYPE);
 		searcher.setSearchQuery(searchQuery);
 
-		Collection<String> nodes = new ArrayList<String>();
+		Collection<String> nodes = new ArrayList<>();
 		try {
 			String[] scopeURIs = getScopeURI().split(CoreConstants.COMMA);
 			for(String scopeURI : scopeURIs) {
@@ -227,7 +217,7 @@ public class ContentSearch extends Object implements SearchPlugin{
 			e.printStackTrace();
 		}
 
-		Map<String, Boolean> addedNodes = new HashMap<String, Boolean>();
+		Map<String, Boolean> addedNodes = new HashMap<>();
 		if (!ListUtil.isEmpty(nodes)) {
 			for (final String node: nodes) {
 				if (addedNodes.containsKey(node)) {
@@ -286,86 +276,21 @@ public class ContentSearch extends Object implements SearchPlugin{
 			}
 		}
 
-//		try {
-//			Credentials hostCredentials = null;
-//
-//			if (isUsingRootAccessForSearch()) {
-//				hostCredentials = service.getRootUserCredentials();
-//			}
-//			else {
-//				IWContext iwc = CoreUtil.getIWContext();
-//				if (iwc != null) {
-//					IWSlideSession session = (IWSlideSession) IBOLookup.getSessionInstance(iwc, IWSlideSession.class);
-//					hostCredentials = session.getUserCredentials();
-//				}
-//			}
-//
-//			String servletMapping = service.getWebdavServerURL();
-//			HttpClient client = new HttpClient();
-//			client.setState(new WebdavState());
-//			HostConfiguration hostConfig = client.getHostConfiguration();
-//			hostConfig.setHost(this.httpURL);
-//
-//			if (hostCredentials != null) {
-//				HttpState clientState = client.getState();
-//				clientState.setCredentials(null, this.httpURL.getHost(), hostCredentials);
-//				clientState.setAuthenticationPreemptive(true);
-//			}
-//			for (Iterator iter = searchRequests.iterator(); iter.hasNext();) {
-//				Object request = iter.next();
-//				String queryXML = null;
-//				if (request instanceof String) {
-//					queryXML = (String) request;
-//				}
-//				else if (request instanceof SearchRequest) {
-//					SearchRequest query = (SearchRequest) request;
-//
-//					// executeSearch uses comparator which needs a property set in propertyToOrderBy
-//					// in search results. add it if it's not there
-//					boolean selectionCorrect = false;
-//					for (Iterator<PropertyName> selection = query.getSelection(); selection.hasNext(); ) {
-//						PropertyName prop = selection.next();
-//						if (prop.getLocalName().equals(getPropertyToOrderBy())) {
-//							selectionCorrect = true;
-//							break;
-//						}
-//					}
-//					if (!selectionCorrect) {
-//						query.addSelection(new PropertyName("DAV:", getPropertyToOrderBy()));
-//						System.err.println("WARNING: content search set to be ordered by " + getPropertyToOrderBy() + ", but this property is not in selection. Adding it.");
-//					}
-//
-//					queryXML = query.asString();
-//				}
-//				SearchMethod contentSearch = new SearchMethod(servletMapping, queryXML);
-//				executeSearch(results, servletMapping, contentSearch, client);
-//			}
-//			searcher.setSearchResults(results);
-//		} catch (Exception e) {
-//			e.printStackTrace();
-//		}
-
 		searcher.setSearchResults(results);
 		return searcher;
 	}
 
 	@Override
 	public Search createSearch(SearchQuery searchQuery) {
-		List<String> l = new ArrayList<String>();
+		List<String> l = new ArrayList<>();
 		try {
 			if (searchQuery instanceof AdvancedSearchQuery) {
 				String content = getAdvancedContentSearch(searchQuery);
 				l.add(content);
 			}
 			else if (searchQuery instanceof SimpleSearchQuery) {
-				// switched to string until we have order by in the query objects SearchRequest content = getContentSearch(searchQuery);
-//				String contentSearchXML = getContentSearch(searchQuery);
-//				String propertySearchXML = getPropertySearch(searchQuery);
-//				l.add(contentSearchXML);
-//				l.add(propertySearchXML);
 				//Searches both at the same time
 				String combinedSearch = getCombinedContentAndPropertySearch(searchQuery);
-				//System.out.println(combinedSearch);
 
 				l.add(combinedSearch);
 			}
@@ -379,55 +304,6 @@ public class ContentSearch extends Object implements SearchPlugin{
 	//	TODO: implement
 	protected String getAdvancedContentSearch(SearchQuery searchQuery) throws RepositoryException {
 		return null;
-//		SearchRequest s = new SearchRequest();
-//		s.addSelection(CONTENTLENGTH);
-//		s.addScope(new SearchScope(getScopeURI()));
-//		Map params = searchQuery.getSearchParameters();
-//		String queryString = (String) params.get(DOCUMENT_SEARCH_WORD_PARAMETER_NAME);
-//		String type = (String) params.get(DOCUMENT_TYPE_PARAMETER_NAME);
-//		String ordering = (String) params.get(DOCUMENT_ORDERING_PARAMETER_NAME);
-//		if(ordering!=null){
-//			if(ORDER_ASCENDING.equalsIgnoreCase(ordering)){
-//				setToUseDescendingOrder(false);
-//			}
-//		}
-//
-//		SearchExpression expression = null;
-//		if (queryString != null && !"".equals(queryString)) {
-//			// does contain have to be separate?
-//			String[] tokens = queryString.split(" ");
-//			for (int i = 0; i < tokens.length; i++) {
-//				String searchWord = tokens[i];
-//				SearchExpression orExpression = s.contains(queryString);
-//				//Don't ever do **asdf** searches, only *asdf* the extra * causes errors in Slide
-//				String wildCardSearchWord = getWildCardSearchWord(searchWord);
-//
-//
-//				orExpression = s.or(orExpression, s.or(s.compare(CompareOperator.LIKE, DISPLAYNAME, wildCardSearchWord), s.or(s.compare(CompareOperator.LIKE, CREATOR_DISPLAY_NAME, searchWord), s.compare(
-//						CompareOperator.LIKE, COMMENT, wildCardSearchWord))));
-//				if (expression != null) {
-//					expression = s.and(orExpression, expression);
-//				}
-//				else {
-//					expression = orExpression;
-//				}
-//			}
-//		}
-//		if (type != null && !"".equals(type) && !"*".equals(type)) {
-//			if (expression != null) {
-//				expression = s.and(expression, s.compare(CompareOperator.LIKE, DISPLAYNAME, "*." + type));
-//			}
-//			else {
-//				expression = s.compare(CompareOperator.LIKE, DISPLAYNAME, "*." + type);
-//			}
-//		}
-//		if (expression != null) {
-//			s.setWhereExpression(expression);
-//		}
-//		String searchXML = s.asString();
-//		searchXML = addOrderingAndLimitingToDASLSearchXML(searchXML);
-//
-//		return searchXML;
 	}
 
 /**
@@ -448,76 +324,14 @@ public class ContentSearch extends Object implements SearchPlugin{
 	}
 
 	protected String getContentSearch(SearchQuery searchQuery) throws RepositoryException {
-		//TODO update to pure XML with folder ignoring
-//		SearchRequest s = new SearchRequest();
-//		s.addSelection(CONTENTLENGTH);
-//		s.addScope(new SearchScope(getScopeURI()));
-//		String queryString = ((SimpleSearchQuery) searchQuery).getSimpleSearchQuery();
-//		SearchExpression expression = null;
-//		String[] tokens = queryString.split(" ");
-//		for (int i = 0; i < tokens.length; i++) {
-//			String searchWord = tokens[i];
-//			SearchExpression contains = s.contains(searchWord);
-//			if (expression != null) {
-//				expression = s.and(contains, expression);
-//			}
-//			else {
-//				expression = contains;
-//			}
-//		}
-//		s.setWhereExpression(expression);
-//		String searchXML = s.asString();
-//
-//		searchXML = addOrderingAndLimitingToDASLSearchXML(searchXML);
-//
-//		return searchXML;
-		//	TODO: implement
 		return null;
 	}
 
 	protected String getPropertySearch(SearchQuery searchQuery) throws RepositoryException {
-		//TODO update to pure XML with folder ignoring
-//		SearchRequest s = new SearchRequest();
-//		s.addSelection(CONTENTLENGTH);
-//
-//		s.addScope(new SearchScope(getScopeURI()));
-//		String queryString = ((SimpleSearchQuery) searchQuery).getSimpleSearchQuery();
-//		SearchExpression expression = null;
-//		String[] tokens = queryString.split(" ");
-//		for (int i = 0; i < tokens.length; i++) {
-//			String searchWord = tokens[i];
-//			String wildCardSearchWord = getWildCardSearchWord(searchWord);
-//			SearchExpression orExpression = s.or(s.compare(CompareOperator.LIKE, DISPLAYNAME, wildCardSearchWord),
-//					s.or(s.compare(CompareOperator.LIKE, CREATOR_DISPLAY_NAME, searchWord), s.compare(
-//							CompareOperator.LIKE, COMMENT,wildCardSearchWord)));
-//			if (expression != null) {
-//				expression = s.and(orExpression, expression);
-//			}
-//			else {
-//				expression = orExpression;
-//			}
-//		}
-//		// add other properties
-//		s.setWhereExpression(expression);
-//
-//		String searchXML = s.asString();
-//		searchXML = addOrderingAndLimitingToDASLSearchXML(searchXML);
-//
-//		return searchXML;
-		//	TODO: implement
 		return null;
 	}
 
 	protected String getCombinedContentAndPropertySearch(SearchQuery searchQuery) throws RepositoryException {
-//		SearchRequest s = new SearchRequest();
-//		s.addSelection(CONTENTLENGTH);
-//		s.addScope(new SearchScope(getScopeURI()));
-//		String queryString = ((SimpleSearchQuery) searchQuery).getSimpleSearchQuery();
-//		SearchExpression expression = null;
-
-		//OLD SCHOOL XMLing is more flexible and ALOT more readable
-		//TODO load from file with markers for the query etc.
-		//TODO allow AND search also in for loop
 		String queryString = ((SimpleSearchQuery) searchQuery).getSimpleSearchQuery();
 		StringBuffer searchXML = new StringBuffer();
 		searchXML.append("<D:searchrequest xmlns:D='DAV:' xmlns:S='http://jakarta.apache.org/slide/'><D:basicsearch><D:select><D:prop><D:getcontentlength/><D:creationdate/><D:displayname/><D:getlastmodified/></D:prop></D:select>")
@@ -550,7 +364,6 @@ public class ContentSearch extends Object implements SearchPlugin{
 		.append("</D:basicsearch>")
 		.append("</D:searchrequest>");
 
-//Add ordering and limiting
 		String daslXML = addOrderingAndLimitingToDASLSearchXML(searchXML.toString());
 
 		return daslXML;
@@ -588,36 +401,14 @@ public class ContentSearch extends Object implements SearchPlugin{
 		.append("</D:basicsearch>")
 		.append("</D:searchrequest>");
 
-//Add ordering and limiting
-	//	String daslXML = addOrderingAndLimitingToDASLSearchXML(searchXML.toString());
-
 		return searchXML.toString();
 	}
-
 
 	/**
 	 * @param searchXML
 	 * @return
 	 */
 	protected String addOrderingAndLimitingToDASLSearchXML(String searchXML) {
-		//		Fixme ordering in Slide doesn't really work yet but limiting does, uncomment and remove manual ordering and limiting when it works again
-		//Eiki, see my email to the slide developers list 2.may 2007
-		/*String orderAscendingOrDescending = ContentSearch.ORDER_ASCENDING;
-		if(isSetToUseDescendingOrder()){
-			orderAscendingOrDescending = ContentSearch.ORDER_DESCENDING;
-		}
-
-		StringBuffer extraXML = new StringBuffer();
-		extraXML.append("<D:orderby><D:order><D:prop><D:").append(getPropertyToOrderBy()).append("/></D:prop>")
-		.append("<D:").append(orderAscendingOrDescending).append("/></D:order></D:orderby>");
-
-		if(getNumberOfResultItemsToReturn()>0){
-			extraXML.append("<D:limit><D:nresults>").append(getNumberOfResultItemsToReturn()).append("</D:nresults></D:limit>");
-		}
-
-		int index = searchXML.indexOf(DASL_WHERE_XML_SNIPPET);
-		searchXML = searchXML.substring(0, index + DASL_WHERE_XML_SNIPPET.length()) + extraXML.toString()+ searchXML.substring(index + DASL_WHERE_XML_SNIPPET.length());
-		*/
 		return searchXML;
 	}
 
@@ -647,107 +438,6 @@ public class ContentSearch extends Object implements SearchPlugin{
 		this.ignoreFolders   = ignoreFolders;
 	}
 
-	protected void executeSearch(List<SearchResult> results, String servletMapping, SearchMethod method, HttpClient client) throws IOException, HttpException {
-		//	TODO: implement
-//		client.executeMethod(method);
-//		Enumeration<ResponseEntity> enumerator = method.getResponses();
-//		List<ResponseEntity> searchResults = Collections.list(enumerator);
-//
-//		String fileName;
-//		String fileURI;
-//		String lastModifiedDate;
-//		String parentFolderPath;
-//		BasicSearchResult result;
-//		List<SearchResult> tempResults = new ArrayList<SearchResult>();
-//		Property prop;
-//
-//		Locale locale = null;
-//		//FIXME EIKI once ordering works withing DASL in Slide we won't need this comparator
-//
-//		try {
-//			IWContext iwc = IWContext.getInstance();
-//			locale = iwc.getCurrentLocale();
-//		} catch (UnavailableIWContext e) {
-//			//not being run by a user, e.g. backend search
-//			locale = IWMainApplication.getDefaultIWApplicationContext().getApplicationSettings().getDefaultLocale();
-//		}
-//
-//		//fixme ONLY NEEDED UNTIL ORDERING / SORTING WORKS IN SLIDE!!, remove when ordering works and put back in the ordering and limiting xml
-//		SearchResultComparator comparator = new SearchResultComparator(locale,getPropertyToOrderBy(),isSetToUseDescendingOrder());
-//
-//		for (ResponseEntity entity: searchResults) {
-//			fileURI = entity.getHref();
-//
-//			if (!fileURI.equalsIgnoreCase(servletMapping)) {
-//				fileName = URLDecoder.decode(fileURI.substring(fileURI.lastIndexOf(CoreConstants.SLASH) + 1), CoreConstants.ENCODING_UTF8);
-//				//don't return "hidden files" that start with a "."
-//				if(fileName.startsWith(CoreConstants.DOT)){
-//					continue;
-//				}
-//				Enumeration<Property> props = entity.getProperties();
-//				Map<String, Object> properties = new HashMap<String, Object>();
-//				while (props.hasMoreElements()) {
-//					prop = props.nextElement();
-//					String name = prop.getLocalName();
-//					String value = prop.getPropertyAsString();
-//					properties.put(name,value);
-//				}
-//
-//				// PARSE PROPERTIES AND CONVERT SOME
-//				if(isSetToHideFileExtensions()){
-//					int dotIndex = fileName.lastIndexOf(CoreConstants.DOT);
-//					if(dotIndex>-1){
-//						fileName = fileName.substring(0,dotIndex);
-//					}
-//				}
-//
-//				parentFolderPath = URLDecoder.decode(fileURI.substring(0,fileURI.lastIndexOf(CoreConstants.SLASH) + 1), CoreConstants.ENCODING_UTF8);
-//
-//				if(isSetToHideParentFolderPath()){
-//					parentFolderPath = (parentFolderPath.endsWith(CoreConstants.SLASH)) ?
-//							parentFolderPath.substring(0,parentFolderPath.lastIndexOf(CoreConstants.SLASH)):parentFolderPath;
-//					parentFolderPath = parentFolderPath.substring(parentFolderPath.lastIndexOf(CoreConstants.SLASH)+1);
-//				}
-//				String modDate = (String)properties.get("getlastmodified");
-//				String createdDate =  (String)properties.get("creationdate");
-//
-//				if(modDate==null){
-//					modDate =  createdDate;
-//				}
-//
-//				Date modifiedDate = parseDate(modDate);
-//				properties.put("getlastmodified",modifiedDate);
-//				Date creationDate = parseDate(createdDate);
-//				properties.put("creationdate",creationDate);
-//
-//				// PARSING DONE
-//
-//				result = new BasicSearchResult();
-//				result.setSearchResultType(SEARCH_TYPE);
-//				result.setSearchResultURI(fileURI);
-//				result.setSearchResultName(fileName);
-//				result.setSearchResultExtraInformation(parentFolderPath);
-//				if(modifiedDate!=null){
-//					lastModifiedDate = new IWTimestamp(modifiedDate).getLocaleDate(locale, IWTimestamp.MEDIUM);
-//					result.setSearchResultAbstract(lastModifiedDate);
-//				}
-//
-//				result.setSearchResultAttributes(properties);
-//				tempResults.add(result);
-//			}
-//		}
-//
-//		Collections.sort(tempResults,comparator);
-//
-//		//fixme LIMITING THE DIRTY WAY, must be done after the order, remove when ordering works in slide and put back in xml ordering and limiting
-//		if(getNumberOfResultItemsToReturn()!=-1){
-//			results.addAll(tempResults.subList(0, Math.min(tempResults.size(),getNumberOfResultItemsToReturn())));
-//		} else {
-//			results.addAll(tempResults);
-//		}
-	}
-
-
 	public void setToShowDeleteLink(boolean show) {
 		this.showDeleteLink = show;
 	}
@@ -766,40 +456,41 @@ public class ContentSearch extends Object implements SearchPlugin{
 
 	@Override
 	public Collection<UIComponent> getFileCreationDates(SearchResult result, IWResourceBundle iwrb) {
-		Collection<UIComponent> coll = new ArrayList<UIComponent>();
+		Collection<UIComponent> coll = new ArrayList<>();
 		if(isSetToShowDateColumn()) {
 			Layer dateLayer = new Layer();
 			dateLayer.setStyleClass(SearchResults.DEFAULT_LINK_STYLE_CLASS+"_file_date");
-			
+
 			String uri = result.getSearchResultURI();
-			
+
 			long creationDate = -1;
 			try {
 				creationDate = getRepositoryService().getCreationDate(uri);
 			} catch (RepositoryException e) {
 			}
-			
+
 			Date date = null;
 			if(creationDate != -1) {
 				date = new Date(creationDate);
 			}
-			
+
 			String dateToShow = "";
 			if(date != null) {
 				dateToShow = new SimpleDateFormat("dd-MM-yyyy").format(date);
 			}
-			
+
 			Text dateText = new Text(dateToShow);
-			
+
 			dateLayer.add(dateText);
 			coll.add(dateLayer);
 		}
-		
+
 		return coll;
 	}
-	
+
+	@Override
 	public Collection<UIComponent> getExtraRowElements(SearchResult result, IWResourceBundle iwrb) {
-		Collection<UIComponent> coll = new ArrayList<UIComponent>();
+		Collection<UIComponent> coll = new ArrayList<>();
 		if (isSetToShowDeleteLink()) {
 			Layer deleteL = new Layer();
 			deleteL.setStyleClass(SearchResults.DEFAULT_LINK_STYLE_CLASS+"_delete");
@@ -827,28 +518,16 @@ public class ContentSearch extends Object implements SearchPlugin{
 	*/
 	@Override
 	public String getSearchName() {
-	IWBundle bundle = ContentUtil.getBundle();
+		IWBundle bundle = ContentUtil.getBundle();
 
-	try {
-	IWContext iwc = IWContext.getInstance();
-	return bundle.getResourceBundle(iwc).getLocalizedString(SEARCH_NAME_LOCALIZABLE_KEY,"Documents");
-	} catch (UnavailableIWContext e) {
-//	e.printStackTrace();
-//	no context, we must be running in a servlet or just a pojo
-	}
+		try {
+		IWContext iwc = IWContext.getInstance();
+		return bundle.getResourceBundle(iwc).getLocalizedString(SEARCH_NAME_LOCALIZABLE_KEY,"Documents");
+		} catch (UnavailableIWContext e) {
+		}
 
-	return "Documents";
+		return "Documents";
 	}
-//	/*
-//	 * (non-Javadoc)
-//	 *
-//	 * @see com.idega.core.search.business.SearchPlugin#getSearchDescription()
-//	 */
-//	public String getSearchDescription() {
-//		IWBundle bundle = ContentUtil.getBundle();
-//		return bundle.getResourceBundle(IWContext.getInstance()).getLocalizedString(SEARCH_DESCRIPTION_LOCALIZABLE_KEY,
-//				"Searches the contents of documents in an IdegaWeb file system.");
-//	}
 
 	/*
 	* (non-Javadoc)
@@ -857,19 +536,16 @@ public class ContentSearch extends Object implements SearchPlugin{
 	*/
 	@Override
 	public String getSearchDescription() {
-	IWBundle bundle = ContentUtil.getBundle();
+		IWBundle bundle = ContentUtil.getBundle();
 
-	try {
-	IWContext iwc = IWContext.getInstance();
-	return bundle.getResourceBundle(iwc).getLocalizedString(SEARCH_DESCRIPTION_LOCALIZABLE_KEY,"Searches the contents of documents in an IdegaWeb file system.");
-	} catch (UnavailableIWContext e) {
-//	e.printStackTrace();
-//	no context, we must be running in a servlet or just a pojo
+		try {
+			IWContext iwc = IWContext.getInstance();
+			return bundle.getResourceBundle(iwc).getLocalizedString(SEARCH_DESCRIPTION_LOCALIZABLE_KEY,"Searches the contents of documents in an IdegaWeb file system.");
+		} catch (UnavailableIWContext e) {}
+
+		return "Searches the contents of documents in an IdegaWeb file system.";
 	}
 
-	return "Searches the contents of documents in an IdegaWeb file system.";
-	}
-	
 	@Override
 	public String getSearchDateColumnName() {
 		IWBundle bundle = ContentUtil.getBundle();
@@ -891,8 +567,6 @@ public class ContentSearch extends Object implements SearchPlugin{
 		return this.propertyToOrderBy;
 	}
 
-
-
 	/**
 	 * @param propertyToOrderBy the propertyToOrderBy to set
 	 */
@@ -900,16 +574,12 @@ public class ContentSearch extends Object implements SearchPlugin{
 		this.propertyToOrderBy = propertyToOrderBy;
 	}
 
-
-
 	/**
 	 * @return the numberOfResultItems
 	 */
 	public int getNumberOfResultItemsToReturn() {
 		return this.numberOfResultItems;
 	}
-
-
 
 	/**
 	 * Sets the number of or limit of result items to return
@@ -931,16 +601,12 @@ public class ContentSearch extends Object implements SearchPlugin{
 		return obj;
 	}
 
-
-
 	/**
 	 * @return the useRootAccessForSearch
 	 */
 	public boolean isUsingRootAccessForSearch() {
 		return this.useRootAccessForSearch;
 	}
-
-
 
 	/**
 	 * Set to true if the content search should use the ROOT access for searching.<br>
@@ -958,8 +624,6 @@ public class ContentSearch extends Object implements SearchPlugin{
 		return this.hideParentFolderPath;
 	}
 
-
-
 	/**
 	 * If set to true the result will only state the parent folder of the result itm and not the full path
 	 * @param hideParentFolderPath
@@ -968,14 +632,12 @@ public class ContentSearch extends Object implements SearchPlugin{
 		this.hideParentFolderPath = hideParentFolderPath;
 	}
 
-
 	/**
 	 * @return if we are hiding the file extension or not
 	 */
 	public boolean isSetToHideFileExtensions() {
 		return this.hideFileExtension;
 	}
-
 
 	/**
 	 * If true the everything after the last "." of a file name is cut away
@@ -1011,16 +673,10 @@ public class ContentSearch extends Object implements SearchPlugin{
 	 * @return returns a collection of SearchResult objects
 	 */
 	public Collection<SearchResult> doSimpleDASLSearch(String searchString, String scope){
-		Map<String, String> queryMap = new HashMap<String, String>();
+		Map<String, String> queryMap = new HashMap<>();
 		queryMap.put("mysearchstring", searchString);
-		SearchQuery query = new SimpleSearchQuery(queryMap);
 
 		this.setScopeURI(scope);
-		String combinedSearch = getDisplayNameSearch(query);
-
-//		Search search = createSearch(query, Arrays.asList(combinedSearch));
-//		return search.getSearchResults();
-		//	TODO: implement
 		return null;
 	}
 
@@ -1037,7 +693,7 @@ public class ContentSearch extends Object implements SearchPlugin{
 	RepositoryService getRepositoryService() {
 		return ELUtil.getInstance().getBean(RepositoryService.class);
 	}
-	
+
 	public boolean isSetToShowDateColumn() {
 		return showDateColumn;
 	}
@@ -1045,4 +701,5 @@ public class ContentSearch extends Object implements SearchPlugin{
 	public void setToShowDateColumn(boolean showDateColumn) {
 		this.showDateColumn = showDateColumn;
 	}
+
 }

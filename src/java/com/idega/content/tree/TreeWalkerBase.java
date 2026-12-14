@@ -16,8 +16,9 @@
 
 package com.idega.content.tree;
 
-import org.apache.commons.lang.StringUtils;
 import java.util.Stack;
+
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * A base implementation of the {@link TreeWalker} interface.  Uses a simple node naming
@@ -35,25 +36,29 @@ public class TreeWalkerBase implements TreeWalker
     private boolean startedWalking = false;
 
     // see interface
-    public void setTree(UITreeData tree)
+    @Override
+	public void setTree(UITreeData tree)
     {
         this.tree = tree;
     }
 
     // see interface
-    public boolean isCheckState()
+    @Override
+	public boolean isCheckState()
     {
         return checkState;
     }
 
     // see interface
-    public void setCheckState(boolean checkState)
+    @Override
+	public void setCheckState(boolean checkState)
     {
         this.checkState = checkState;
     }
 
     // see interface
-    public boolean next()
+    @Override
+	public boolean next()
     {
         if (!startedWalking)
         {
@@ -63,7 +68,7 @@ public class TreeWalkerBase implements TreeWalker
             nodeStack.push(tree.getNode());
 
             System.out.println("TREE STATE BASE");
-            
+
             startedWalking = true;
             return true;		//
         }
@@ -144,13 +149,15 @@ public class TreeWalkerBase implements TreeWalker
     }
 
     // see interface
-    public String getRootNodeId()
+    @Override
+	public String getRootNodeId()
     {
         return ROOT_NODE_ID;
     }
 
     // see interface
-    public void reset()
+    @Override
+	public void reset()
     {
         nodeStack.empty();
         idStack.empty();
