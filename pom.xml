@@ -84,10 +84,5 @@
       <artifactId>commons-io</artifactId>
       <version>${commons-io-commons-io-version}</version>
     </dependency>
-    <dependency>
-    	<groupId>org.apache.tika</groupId>
-		<artifactId>tika-core</artifactId>
-		<version>${org.apache.tika-tika-core-version}</version>
-	</dependency>
   </dependencies>
 </project>

@@ -1,8 +1,5 @@
 package com.idega.content.util;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -11,14 +8,12 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
 
-import org.apache.tika.Tika;
-import org.apache.tika.exception.TikaException;
-
+import com.idega.core.file.util.MimeType;
 import com.idega.core.file.util.MimeTypeUtil;
+import com.idega.core.file.util.UploadFileTypes;
 import com.idega.idegaweb.IWMainApplication;
 import com.idega.idegaweb.IWMainApplicationSettings;
 import com.idega.util.CoreConstants;
-import com.idega.util.IOUtil;
 import com.idega.util.ListUtil;
 import com.idega.util.StringUtil;
 
@@ -27,8 +22,6 @@ public class UploadUtil {
 	private static final Logger LOGGER = Logger.getLogger(UploadUtil.class.getName());
 
 	private static final UploadUtil instance = new UploadUtil();
-
-	private static final Tika TIKA = new Tika();
 
 	private UploadUtil() {}
 
@@ -45,14 +38,15 @@ public class UploadUtil {
 						"content.allowed_media_types",
 						ListUtil.convertListToCommaseparatedString(
 								Arrays.asList(
-										"image/png", "image/jpeg",
-									    MimeTypeUtil.MIME_TYPE_PDF_1,
-									    MimeTypeUtil.MIME_TYPE_PDF_2,
-									    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",		// .docx
-									    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",			// .xlsx
-									    "application/msword",															// .doc
-									    "application/vnd.ms-excel",														// .xls
-									    "application/x-tika-ooxml"														// .xlsx
+										MimeType.png.getMimeType(),
+										MimeType.jpeg.getMimeType(),
+										MimeTypeUtil.MIME_TYPE_PDF_1,
+										MimeTypeUtil.MIME_TYPE_PDF_2,
+										UploadFileTypes.DOCX,					// .docx
+										UploadFileTypes.XLSX,					// .xlsx
+										MimeType.doc.getMimeType(),				// .doc
+										MimeType.xls.getMimeType(),				// .xls
+										MimeTypeUtil.MIME_TYPE_OFFICE_OPEN_XML	// .xlsx
 								)
 						)
 				),
@@ -114,45 +108,35 @@ public class UploadUtil {
 		return null;
 	}
 
+	/**
+	 * Scan the raw UTF-8 view, as in the previous core-only fallback.
+	 * This does not unpack documents, inspect macros or replace malware scanning.
+	 */
 	public boolean isContentSuspicious(byte[] content) {
 		if (content == null) {
 			return false;
 		}
 
 		try {
-			String extractedText = null;
-			InputStream input = null;
-	        try {
-	        	input = new ByteArrayInputStream(content);
-	            extractedText = TIKA.parseToString(input);
-	        } catch (IOException | TikaException e) {
-	        } finally {
-	        	IOUtil.close(input);
-	        }
-
-	        if (StringUtil.isEmpty(extractedText)) {
-	        	extractedText = new String(content, StandardCharsets.UTF_8);
-	        }
-
-	        if (StringUtil.isEmpty(extractedText)) {
-	        	return true;
-	        }
-
-	        List<Pattern> patterns = getDangerousPatterns();
-	        if (ListUtil.isEmpty(patterns)) {
-	        	return false;
-	        }
-
-	        for (Pattern pattern: patterns) {
-	            if (pattern.matcher(extractedText).find()) {
-	            	LOGGER.warning("Suspicious content detected: " + pattern);
-	                return true;
-	            }
-	        }
+			String text = new String(content, StandardCharsets.UTF_8);
+			if (StringUtil.isEmpty(text)) {
+				return true;
+			}
+			List<Pattern> patterns = getDangerousPatterns();
+			if (ListUtil.isEmpty(patterns)) {
+				return false;
+			}
+			for (Pattern pattern : patterns) {
+				if (pattern.matcher(text).find()) {
+					LOGGER.warning("Suspicious content detected in upload");
+					return true;
+				}
+			}
+			return false;
 		} catch (Exception e) {
-			LOGGER.log(Level.WARNING, "Error while checink if content is suspicious", e);
+			LOGGER.log(Level.WARNING, "Error while checking if content is suspicious", e);
 		}
-        return false;
+		return false;
 	}
 
 	public String getSanitized(String content) {
@@ -169,11 +153,7 @@ public class UploadUtil {
 	}
 
 	public String getMimeType(byte[] bytes) {
-		if (bytes == null) {
-			return null;
-		}
-
-		return TIKA.detect(bytes);
+		return UploadFileTypes.detect(bytes);
 	}
 
 }
